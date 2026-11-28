@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Reward Game Test</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #120c3a; overflow: hidden; font-family: system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  .bar { position: fixed; z-index: 10; right: 10px; bottom: 10px; display: flex; gap: 8px; align-items: center; }
+  button { font: 700 18px system-ui, sans-serif; padding: 12px 22px; border: 0; border-radius: 14px; cursor: pointer; }
+  #start { background: #ffd23f; color: #1b1240; }
+  #stop { background: #ff5d5d; color: #fff; }
+  #log { color: #fff; font-size: 14px; background: rgba(0,0,0,.4); padding: 6px 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="bar">
+  <span id="log">onDone calls: 0</span>
+  <button id="stop">Stop</button>
+  <button id="start">Start</button>
+</div>
+<script type="module">
+  import { startRewardGame } from './js/reward/game.js';
+  let game = null, doneCount = 0;
+  const log = document.getElementById('log');
+  document.getElementById('start').onclick = () => {
+    if (game) game.stop();
+    game = startRewardGame(document.getElementById('stage'), {
+      seconds: 30,
+      onDone: () => { doneCount++; log.textContent = 'onDone calls: ' + doneCount; game = null; alert('done'); },
+    });
+  };
+  document.getElementById('stop').onclick = () => { if (game) { game.stop(); game = null; } };
+</script>
+</body>
+</html>

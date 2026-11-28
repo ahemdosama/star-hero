@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1b1f4b">
+  <title>Star Hero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="bg"></div>
+
+  <section id="home" class="screen">
+    <div class="hero-wrap"></div>
+    <button class="play-btn">Play ▶</button>
+    <div class="home-stars"></div>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="topbar">
+      <button class="home-btn star-count" aria-label="Home"><span class="icon">⭐</span><span class="num">0</span></button>
+      <div class="progress"><div class="fill"></div><span class="gift">🎮</span></div>
+      <button class="speak-btn" aria-label="Say it again">🔊</button>
+    </div>
+    <div class="stage">
+      <div class="quiz-hero"></div>
+      <div class="cards"></div>
+    </div>
+  </section>
+
+  <section id="reward" class="screen"></section>
+
+  <button class="gear" aria-label="Parents (hold)">⚙<span class="ring"></span></button>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
