@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1f4b">
+  <title>Star Hero – Parents</title>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#f4f5fb; --card:#fff; --ink:#1b1f3b; --mute:#6b7090; --line:#e3e5f0; --accent:#2f6bff;
+      --s0:#e9ebf3; --s1:#ff6b6b; --s2:#ffc93c; --s3:#8fd9a8; --s4:#2ec27e; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#12152e; --card:#1c2045; --ink:#eef0ff; --mute:#9aa0c8; --line:#2c3163; --s0:#2a2f5c; color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:'Andika','Segoe UI',system-ui,sans-serif; }
+    header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:#1b1f4b; color:#fff; position:sticky; top:0; z-index:2; }
+    header h1 { font-size:20px; margin:0; flex:1; }
+    header a { color:#fff; background:rgba(255,255,255,.15); padding:8px 14px; border-radius:999px; text-decoration:none; }
+    main { max-width:1000px; margin:0 auto; padding:16px; display:grid; gap:16px; }
+    section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+    h2 { margin:0 0 12px; font-size:18px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+    .kpi { background:var(--bg); border-radius:12px; padding:10px 12px; }
+    .kpi b { display:block; font-size:26px; }
+    .kpi span { color:var(--mute); font-size:13px; }
+    .grid { display:grid; gap:4px; }
+    .grid.nums { grid-template-columns:repeat(10,1fr); }
+    .grid.lets { grid-template-columns:repeat(13,1fr); }
+    .cell { aspect-ratio:1; border-radius:6px; display:grid; place-items:center; font-weight:700; font-size:clamp(10px,2.4vw,16px); background:var(--s0); color:var(--ink); position:relative; }
+    .cell[data-s="1"] { background:var(--s1); color:#fff; } .cell[data-s="2"] { background:var(--s2); color:#3a2a00; }
+    .cell[data-s="3"] { background:var(--s3); color:#0b3b20; } .cell[data-s="4"] { background:var(--s4); color:#fff; }
+    .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--mute); margin:8px 0 14px; }
+    .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:4px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+    th { color:var(--mute); font-weight:400; }
+    .g { font-weight:700; font-size:18px; }
+    .empty { color:var(--mute); }
+    form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:14px; }
+    label { display:grid; gap:4px; font-size:14px; color:var(--mute); min-width:0; }
+    .row select { flex:1; min-width:0; width:100%; }
+    main, section { min-width:0; }
+    input, select { font:inherit; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .checks label { display:flex; gap:6px; align-items:center; color:var(--ink); }
+    button { font:inherit; padding:9px 16px; border-radius:10px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+    button.danger { background:#e63946; }
+    .saved { color:var(--s4); font-size:14px; opacity:0; transition:opacity .3s; }
+    .saved.show { opacity:1; }
+    .note { font-size:13px; color:var(--mute); margin:8px 0 0; }
+  </style>
+</head>
+<body>
+  <header><h1>👨‍👩‍👦 Parents</h1><a href="index.html">▶ Back to game</a></header>
+  <main>
+    <section><h2>Summary</h2><div class="kpis" id="kpis"></div></section>
+
+    <section>
+      <h2>Needs practice</h2>
+      <div id="weak"></div>
+      <p class="note">The game automatically asks these more often until he gets them right several times in a row.</p>
+    </section>
+
+    <section><h2>Mix-ups (what he tapped instead)</h2><div id="conf"></div></section>
+
+    <section>
+      <h2>Map of everything</h2>
+      <div class="legend">
+        <span><i style="background:var(--s0)"></i>Not yet</span><span><i style="background:var(--s1)"></i>Needs practice</span>
+        <span><i style="background:var(--s2)"></i>Learning</span><span><i style="background:var(--s3)"></i>Good</span><span><i style="background:var(--s4)"></i>Mastered</span>
+      </div>
+      <h3>Numbers 1–100</h3><div class="grid nums" id="mapNums"></div>
+      <h3>Capital letters</h3><div class="grid lets" id="mapUp"></div>
+      <h3>Small letters</h3><div class="grid lets" id="mapLo"></div>
+    </section>
+
+    <section><h2>Play sessions</h2><div id="sessions"></div></section>
+
+    <section>
+      <h2>Settings <span class="saved" id="saved">✓ saved</span></h2>
+      <form id="settings">
+        <label>Child's name (said in praise; stays on this device)<input name="childName" maxlength="20" autocomplete="off"></label>
+        <label>Voice<div class="row"><select name="voiceName" id="voice"></select><button type="button" class="ghost" id="testVoice">▶ Test</button></div></label>
+        <label>Voice speed: <output id="rateOut"></output><input type="range" name="rate" min="0.5" max="1.1" step="0.05"></label>
+        <label>Stars to unlock the game<input type="number" name="starsForReward" min="3" max="30"></label>
+        <label>Game time (seconds)<input type="number" name="rewardSeconds" min="20" max="300" step="5"></label>
+        <label>Fewest cards<input type="number" name="minChoices" min="3" max="9"></label>
+        <label>Most cards<input type="number" name="maxChoices" min="3" max="9"></label>
+        <div class="checks"><label style="color:var(--mute)">Practice</label>
+          <label><input type="checkbox" name="numbers"> Numbers 1–100</label>
+          <label><input type="checkbox" name="upper"> Capital letters</label>
+          <label><input type="checkbox" name="lower"> Small letters</label>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Data</h2>
+      <div class="row">
+        <button class="ghost" id="export">⬇ Export progress (JSON)</button>
+        <label class="ghost" style="display:inline-flex;cursor:pointer;color:var(--ink)">⬆ Import<input type="file" id="import" accept="application/json" hidden></label>
+        <button class="danger" id="reset">Reset all progress</button>
+      </div>
+      <p class="note">Progress is saved only in this browser on this device. Nothing is sent to the internet.</p>
+    </section>
+  </main>
+  <script type="module" src="js/parent.js"></script>
+</body>
+</html>
