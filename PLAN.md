@@ -66,7 +66,12 @@ export function startRewardGame(container, { seconds = 75, music = true, onDone 
 4. **Privacy:** the child's name, emails and photos are never stored in the repo. The git author is the GitHub noreply address. Run a grep for personal data before every push.
 5. Commit at the end of each phase. Push only from P6 onward.
 6. Local test servers only bind to localhost: `python -m http.server 8080 --bind 127.0.0.1`.
-7. No third-party assets or libraries. Everything is original and generated in code.
+7. No third-party assets or libraries.
+8. **Every deploy that changes files: bump `VERSION` in `sw.js`**, or installed phones keep the old cached copy.
+
+## 7. Status
+- Live: https://ahemdosama.github.io/star-hero/ (parent page: hold ⚙ for 2 s, or /parent.html)
+- P0–P6 done and tested (phone 390×844, laptop 1280×720, live site, offline cache). Next: P7 polish after real play with the child. Everything is original and generated in code.
 
 ## 5. Child-UX checklist (P7)
 - Touch targets ≥ 64px; no text he must read; the voice can repeat the prompt (speaker button).
