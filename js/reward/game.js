@@ -402,60 +402,74 @@ export function startRewardGame(container, { seconds = 75, music = true, onDone 
     // arms
     const sd = hero.side;
     const shX = x + sd * 19 * u, shY = y - 76 * u;
-    limb(x - sd * 19 * u, shY, x - sd * 29 * u, y - 52 * u, 11 * u, '#e23a3a');
+    limb(x - sd * 19 * u, shY, x - sd * 29 * u, y - 52 * u, 11 * u, '#2457d6');
+    ctx.fillStyle = '#e23a3a'; ctx.strokeStyle = OUT; ctx.lineWidth = 2.5 * u;
+    ctx.beginPath(); ctx.arc(x - sd * 29 * u, y - 52 * u, 6.5 * u, 0, TAU); ctx.fill(); ctx.stroke();
     let hx, hy;
     if (hero.throwT > 0) { hx = shX + Math.cos(hero.aim) * 34 * u; hy = shY + Math.sin(hero.aim) * 34 * u; }
     else { hx = x + sd * 30 * u; hy = y - 56 * u; }
     // torso
     rr(ctx, x - 22 * u, y - 86 * u, 44 * u, 48 * u, 15 * u);
-    ctx.fillStyle = '#e23a3a'; ctx.fill();
+    ctx.fillStyle = '#2457d6'; ctx.fill();
     ctx.save(); ctx.clip();
-    ctx.fillStyle = '#2457d6';
-    ctx.fillRect(x - 22 * u, y - 86 * u, 8 * u, 48 * u); ctx.fillRect(x + 14 * u, y - 86 * u, 8 * u, 48 * u);
-    ctx.fillRect(x - 22 * u, y - 44 * u, 44 * u, 6 * u);
+    ctx.fillStyle = '#ffc93c'; ctx.fillRect(x - 22 * u, y - 45 * u, 44 * u, 6 * u); // gold belt
     ctx.restore();
     rr(ctx, x - 22 * u, y - 86 * u, 44 * u, 48 * u, 15 * u);
     ctx.strokeStyle = OUT; ctx.lineWidth = 3 * u; ctx.stroke();
-    // chest emblem: gold star in a white circle
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = OUT; ctx.lineWidth = 2 * u;
-    ctx.beginPath(); ctx.arc(x, y - 64 * u, 10 * u, 0, TAU); ctx.fill(); ctx.stroke();
-    starPath(ctx, x, y - 63.5 * u, 8 * u); ctx.fillStyle = '#ffc531'; ctx.fill();
-    ctx.lineWidth = 1.5 * u; ctx.stroke();
+    // chest emblem: gold 5-point star
+    starPath(ctx, x, y - 63 * u, 12 * u); ctx.fillStyle = '#ffc93c'; ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2 * u; ctx.stroke();
     // throwing arm (in front) with a knife ready when idle
-    limb(shX, shY, hx, hy, 11 * u, '#e23a3a');
+    limb(shX, shY, hx, hy, 11 * u, '#2457d6');
     if (hero.throwT <= 0) {
       ctx.save(); ctx.translate(hx, hy); ctx.rotate(-Math.PI / 2 + sd * 0.35); drawKnifeShape(20); ctx.restore();
     }
     ctx.fillStyle = '#e23a3a'; ctx.strokeStyle = OUT; ctx.lineWidth = 2.5 * u;
     ctx.beginPath(); ctx.arc(hx, hy, 7 * u, 0, TAU); ctx.fill(); ctx.stroke();
     // head
+    // head: "Webby" — red hood with antennae, visible lower face, gold goggles
     const hcx = x, hcy = y - 108 * u, hr = 25 * u;
+    const wob = Math.sin(t * 4) * 1.5 * u;
+    [-1, 1].forEach((s) => {
+      const tx = hcx + s * 15 * u + wob, ty = hcy - hr - 14 * u;
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3 * u;
+      ctx.beginPath(); ctx.moveTo(hcx + s * 8 * u, hcy - hr + 4 * u); ctx.quadraticCurveTo(hcx + s * 10 * u, ty + 4 * u, tx, ty); ctx.stroke();
+      ctx.fillStyle = '#ffc93c'; ctx.lineWidth = 2.5 * u;
+      ctx.beginPath(); ctx.arc(tx, ty, 5 * u, 0, TAU); ctx.fill(); ctx.stroke();
+    });
     ctx.fillStyle = '#e23a3a';
     ctx.beginPath(); ctx.arc(hcx, hcy, hr, 0, TAU); ctx.fill();
     ctx.save(); ctx.clip();
-    // two-tone helmet: blue top with a gold zig-zag stripe, plain red face
-    ctx.fillStyle = '#2457d6';
-    ctx.beginPath(); ctx.moveTo(hcx - hr, hcy - 10 * u);
-    for (let i = 0; i <= 6; i++) ctx.lineTo(hcx - hr + (i * 2 * hr) / 6, hcy - (i % 2 ? 15 : 10) * u);
-    ctx.lineTo(hcx + hr, hcy - hr); ctx.lineTo(hcx - hr, hcy - hr); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#ffc531'; ctx.lineWidth = 3 * u;
-    ctx.beginPath();
-    for (let i = 0; i <= 6; i++) ctx.lineTo(hcx - hr + (i * 2 * hr) / 6, hcy - (i % 2 ? 15 : 10) * u);
-    ctx.stroke();
+    ctx.fillStyle = '#ffd9b8'; // lower face opening
+    ctx.beginPath(); ctx.ellipse(hcx, hcy + 13 * u, 18 * u, 14 * u, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5 * u; ctx.stroke();
     ctx.restore();
     ctx.strokeStyle = OUT; ctx.lineWidth = 3 * u;
     ctx.beginPath(); ctx.arc(hcx, hcy, hr, 0, TAU); ctx.stroke();
-    // big white eyes (squash a little when blinking)
-    const blink = (t % 3.7) < 0.12 ? 0.25 : 1;
-    const lx = hero.throwT > 0 ? Math.cos(hero.aim) * 2 * u : 0;
+    // pink cheeks + smile
+    ctx.fillStyle = 'rgba(255,120,150,0.55)';
+    [-1, 1].forEach((s) => { ctx.beginPath(); ctx.ellipse(hcx + s * 11 * u, hcy + 13 * u, 4 * u, 2.6 * u, 0, 0, TAU); ctx.fill(); });
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.4 * u;
+    ctx.beginPath(); ctx.arc(hcx, hcy + 11 * u, 6.5 * u, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    // goggles: strap, gold rims, light-blue lenses, dark pupils (blink now and then)
+    const blink = (t % 3.7) < 0.12;
+    const lx = hero.throwT > 0 ? Math.cos(hero.aim) * 2.2 * u : 0;
+    const ly = hero.throwT > 0 ? Math.sin(hero.aim) * 2.2 * u : 0;
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3 * u;
+    ctx.beginPath(); ctx.moveTo(hcx - hr, hcy - 4 * u); ctx.lineTo(hcx + hr, hcy - 4 * u); ctx.stroke();
     [-1, 1].forEach((s) => {
-      ctx.save();
-      ctx.translate(hcx + s * 10.5 * u + lx, hcy - 2 * u);
-      ctx.rotate(s * 0.5);
-      ctx.beginPath(); ctx.ellipse(0, 0, 8.5 * u, 12.5 * u * blink, 0, 0, TAU);
-      ctx.fillStyle = '#ffffff'; ctx.fill();
-      ctx.strokeStyle = OUT; ctx.lineWidth = 3.5 * u; ctx.stroke();
-      ctx.restore();
+      const gx = hcx + s * 10 * u, gy = hcy - 4 * u;
+      ctx.fillStyle = '#bfe9ff';
+      ctx.beginPath(); ctx.arc(gx, gy, 8.5 * u, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = 3.5 * u; ctx.stroke();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.5 * u;
+      ctx.beginPath(); ctx.arc(gx, gy, 10.5 * u, 0, TAU); ctx.stroke();
+      if (blink) {
+        ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.moveTo(gx - 4 * u, gy); ctx.lineTo(gx + 4 * u, gy); ctx.stroke();
+      } else {
+        ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(gx + lx, gy + ly, 3 * u, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(gx + lx + 1.2 * u, gy + ly - 1.2 * u, 1 * u, 0, TAU); ctx.fill();
+      }
     });
   }
 
