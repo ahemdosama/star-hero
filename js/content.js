@@ -29,6 +29,24 @@ const LOOK = {
   R: 'PBK', P: 'RBF', U: 'VJ', V: 'UWY', X: 'KY', Y: 'VX', Z: 'NS', S: 'Z', T: 'IJ', A: 'HV',
 };
 
+// ---- Arabic letters (isolated forms) ----
+export const ARABIC = [...'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'];
+const AR_NAMES = {
+  'ا': 'الألف', 'ب': 'الباء', 'ت': 'التاء', 'ث': 'الثاء', 'ج': 'الجيم', 'ح': 'الحاء', 'خ': 'الخاء',
+  'د': 'الدال', 'ذ': 'الذال', 'ر': 'الراء', 'ز': 'الزاي', 'س': 'السين', 'ش': 'الشين', 'ص': 'الصاد',
+  'ض': 'الضاد', 'ط': 'الطاء', 'ظ': 'الظاء', 'ع': 'العين', 'غ': 'الغين', 'ف': 'الفاء', 'ق': 'القاف',
+  'ك': 'الكاف', 'ل': 'اللام', 'م': 'الميم', 'ن': 'النون', 'ه': 'الهاء', 'و': 'الواو', 'ي': 'الياء',
+};
+// Arabic letters whose NAMES sound close for a child: never with the target.
+const SOUND_ALIKE_AR = ['تط', 'دض', 'ذز', 'ذظ', 'زظ', 'سص', 'هح', 'كق', 'ثس'];
+// Look-alikes (same body, different dots) — the hard part of Arabic.
+const LOOK_AR = {
+  'ب': 'تثني', 'ت': 'بثني', 'ث': 'تبنش', 'ن': 'بتثي', 'ي': 'بتن', 'ج': 'حخ', 'ح': 'جخ', 'خ': 'حجغ',
+  'د': 'ذر', 'ذ': 'دز', 'ر': 'زدو', 'ز': 'رذ', 'س': 'شص', 'ش': 'سث', 'ص': 'ضط', 'ض': 'صظ',
+  'ط': 'ظص', 'ظ': 'طض', 'ع': 'غ', 'غ': 'عف', 'ف': 'قغ', 'ق': 'فو', 'ك': 'لا', 'ل': 'كا',
+  'م': 'هو', 'ه': 'م', 'و': 'رقم', 'ا': 'ل',
+};
+
 // Numbers that sound alike (thirteen/thirty ...).
 const SOUND_ALIKE_NUMS = [];
 for (let d = 3; d <= 9; d++) SOUND_ALIKE_NUMS.push([10 + d, d * 10]);
@@ -36,13 +54,17 @@ for (let d = 3; d <= 9; d++) SOUND_ALIKE_NUMS.push([10 + d, d * 10]);
 export const MIN_NUM = 1;
 export const MAX_NUM = 100;
 
-export function allItems(modes = { numbers: true, upper: true, lower: true }) {
+export function allItems(modes = { numbers: true, upper: true, lower: true, arabic: true }) {
   const out = [];
   if (modes.numbers) for (let n = MIN_NUM; n <= MAX_NUM; n++) out.push('num:' + n);
   if (modes.upper) for (const L of LETTERS) out.push('up:' + L);
   if (modes.lower) for (const L of LETTERS) out.push('lo:' + L.toLowerCase());
+  if (modes.arabic) for (const L of ARABIC) out.push('ar:' + L);
   return out;
 }
+
+/** Language of the item's voice: 'ar' or 'en'. */
+export function langOf(id) { return id.startsWith('ar:') ? 'ar' : 'en'; }
 
 export function parse(id) {
   const [kind, v] = id.split(':');
@@ -56,6 +78,7 @@ export function glyph(id) { return parse(id).value; }
 export function promptText(id) {
   const { kind, value } = parse(id);
   if (kind === 'num') return `Find the number ${value}.`;
+  if (kind === 'ar') return `أين حرف ${AR_NAMES[value]}؟`;
   const name = NAMES[value.toUpperCase()];
   return kind === 'up' ? `Find capital ${name}.` : `Find small ${name}.`;
 }
@@ -64,17 +87,21 @@ export function promptText(id) {
 export function spokenName(id) {
   const { kind, value } = parse(id);
   if (kind === 'num') return value;
+  if (kind === 'ar') return 'حرف ' + AR_NAMES[value];
   const name = NAMES[value.toUpperCase()];
   return (kind === 'up' ? 'capital ' : 'small ') + name;
 }
 
 function idOfGlyph(g) {
   if (/^\d+$/.test(g)) return 'num:' + g;
+  if (ARABIC.includes(g)) return 'ar:' + g;
   return (g === g.toUpperCase() ? 'up:' : 'lo:') + g;
 }
 
 function soundAlike(a, b) {
   const pa = parse(a), pb = parse(b);
+  if ((pa.kind === 'ar') !== (pb.kind === 'ar')) return false;
+  if (pa.kind === 'ar') return SOUND_ALIKE_AR.some(s => s === pa.value + pb.value || s === pb.value + pa.value);
   const aNum = pa.kind === 'num', bNum = pb.kind === 'num';
   if (aNum !== bNum) return false;
   if (aNum) {
@@ -137,10 +164,13 @@ function shuffle(arr, rng) {
  */
 export function buildChoices(target, count = 6, rng = Math.random) {
   const { kind } = parse(target);
-  const isNum = kind === 'num';
+  const isNum = kind === 'num', isAr = kind === 'ar';
   const chosen = [];
   let look;
-  if (isNum) {
+  if (isAr) {
+    const all = [...(LOOK_AR[parse(target).value] || '')].map(c => 'ar:' + c);
+    look = [...all.slice(0, 2), ...shuffle(all.slice(2), rng)];
+  } else if (isNum) {
     const all = numberLookAlikes(+parse(target).value);
     const [first, ...rest] = all; // reversed digits / 6-9 swap come first: always include
     const swap = all[1];
@@ -156,7 +186,7 @@ export function buildChoices(target, count = 6, rng = Math.random) {
     if (chosen.length >= lookQuota) break;
     if (allowed(target, c, chosen)) chosen.push(c);
   }
-  const pool = shuffle(isNum ? allItems({ numbers: true }) : allItems({ upper: true, lower: true }), rng);
+  const pool = shuffle(isNum ? allItems({ numbers: true }) : isAr ? allItems({ arabic: true }) : allItems({ upper: true, lower: true }), rng);
   for (const c of pool) {
     if (chosen.length >= count - 1) break;
     if (allowed(target, c, chosen)) chosen.push(c);

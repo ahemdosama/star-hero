@@ -7,7 +7,7 @@
   <title>Star Hero – Parents</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#f4f5fb; --card:#fff; --ink:#1b1f3b; --mute:#6b7090; --line:#e3e5f0; --accent:#2f6bff;
       --s0:#e9ebf3; --s1:#ff6b6b; --s2:#ffc93c; --s3:#8fd9a8; --s4:#2ec27e; color-scheme: light; }
@@ -27,6 +27,8 @@
     .grid { display:grid; gap:4px; }
     .grid.nums { grid-template-columns:repeat(10,1fr); }
     .grid.lets { grid-template-columns:repeat(13,1fr); }
+    .grid.ar { grid-template-columns:repeat(14,1fr); direction:rtl; }
+    .grid.ar .cell { font-family:'Noto Naskh Arabic',serif; font-size:clamp(12px,2.8vw,20px); }
     .cell { aspect-ratio:1; border-radius:6px; display:grid; place-items:center; font-weight:700; font-size:clamp(10px,2.4vw,16px); background:var(--s0); color:var(--ink); position:relative; }
     .cell[data-s="1"] { background:var(--s1); color:#fff; } .cell[data-s="2"] { background:var(--s2); color:#3a2a00; }
     .cell[data-s="3"] { background:var(--s3); color:#0b3b20; } .cell[data-s="4"] { background:var(--s4); color:#fff; }
@@ -74,6 +76,7 @@
       <h3>Numbers 1–100</h3><div class="grid nums" id="mapNums"></div>
       <h3>Capital letters</h3><div class="grid lets" id="mapUp"></div>
       <h3>Small letters</h3><div class="grid lets" id="mapLo"></div>
+      <h3>Arabic letters</h3><div class="grid ar" id="mapAr" lang="ar"></div>
     </section>
 
     <section><h2>Play sessions</h2><div id="sessions"></div></section>
@@ -82,7 +85,9 @@
       <h2>Settings <span class="saved" id="saved">✓ saved</span></h2>
       <form id="settings">
         <label>Child's name (said in praise; stays on this device)<input name="childName" maxlength="20" autocomplete="off"></label>
-        <label>Voice<div class="row"><select name="voiceName" id="voice"></select><button type="button" class="ghost" id="testVoice">▶ Test</button></div></label>
+        <label>Name in Arabic letters (for Arabic praise)<input name="childNameAr" maxlength="20" autocomplete="off" dir="rtl" lang="ar"></label>
+        <label>English voice<div class="row"><select name="voiceName" id="voice"></select><button type="button" class="ghost" id="testVoice">▶ Test</button></div></label>
+        <label>Arabic voice<div class="row"><select name="voiceNameAr" id="voiceAr"></select><button type="button" class="ghost" id="testVoiceAr">▶ Test</button></div><span id="noAr" hidden style="color:#e63946">This device has no Arabic voice. Add one in the phone's text-to-speech settings (Arabic language pack).</span></label>
         <label>Voice speed: <output id="rateOut"></output><input type="range" name="rate" min="0.5" max="1.1" step="0.05"></label>
         <label>Stars to unlock the game<input type="number" name="starsForReward" min="3" max="30"></label>
         <label>Game time (seconds)<input type="number" name="rewardSeconds" min="20" max="300" step="5"></label>
@@ -92,6 +97,7 @@
           <label><input type="checkbox" name="numbers"> Numbers 1–100</label>
           <label><input type="checkbox" name="upper"> Capital letters</label>
           <label><input type="checkbox" name="lower"> Small letters</label>
+          <label><input type="checkbox" name="arabic"> Arabic letters (الحروف العربية)</label>
         </div>
       </form>
     </section>

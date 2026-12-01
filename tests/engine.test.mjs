@@ -7,7 +7,28 @@ const rng = mulberry32(42);
 const ITEMS = allItems();
 
 test('item counts', () => {
-  assert.equal(ITEMS.length, 100 + 26 + 26);
+  assert.equal(ITEMS.length, 100 + 26 + 26 + 28);
+});
+
+test('arabic: family, sound-alikes, dot look-alikes, prompt', () => {
+  assert.ok(!allowed('ar:ت', 'ar:ط'));
+  assert.ok(!allowed('ar:س', 'ar:ص'));
+  assert.ok(allowed('ar:ب', 'ar:ت'));
+  assert.equal(promptText('ar:ب'), 'أين حرف الباء؟');
+  let bt = 0;
+  for (let i = 0; i < 200; i++) {
+    const set = buildChoices('ar:ب', 7, rng);
+    assert.ok(set.every(id => id.startsWith('ar:')));
+    if (set.includes('ar:ت') && set.includes('ar:ث')) bt++;
+  }
+  assert.ok(bt > 150, `ب with ت and ث: ${bt}/200`);
+});
+
+test('old saved settings get arabic mode on', () => {
+  const mem = { getItem: () => JSON.stringify({ items: {}, settings: { modes: { numbers: true, upper: false, lower: true } } }) };
+  const s = load(mem);
+  assert.equal(s.settings.modes.arabic, true);
+  assert.equal(s.settings.modes.upper, false);
 });
 
 test('10k choice sets: valid, unique, target present, no sound-alikes', () => {

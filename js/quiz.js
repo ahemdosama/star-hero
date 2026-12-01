@@ -1,7 +1,7 @@
 // Quiz screen: shows cards, speaks prompt, handles taps, awards stars.
-import { allItems, glyph, promptText, spokenName, buildChoices } from './content.js';
+import { allItems, glyph, promptText, spokenName, buildChoices, langOf } from './content.js';
 import { pickNext, choiceCount, recordAnswer, save } from './progress.js';
-import { speak, stopSpeaking, praise } from './speech.js';
+import { speak, stopSpeaking, praise, PHRASES } from './speech.js';
 import { sfx } from './sfx.js';
 import { setHeroMood } from './hero.js';
 
@@ -29,7 +29,7 @@ export function createQuiz(root, state, { onStar, onReward, starEl }) {
   async function sayPrompt() {
     if (!target) return;
     speakBtn.classList.add('talking');
-    await speak(promptText(target));
+    await speak(promptText(target), { lang: langOf(target) });
     speakBtn.classList.remove('talking');
   }
 
@@ -45,7 +45,7 @@ export function createQuiz(root, state, { onStar, onReward, starEl }) {
     choices.forEach((id, i) => {
       const b = document.createElement('button');
       const g = glyph(id);
-      b.className = 'card'; b.dataset.id = id; b.dataset.len = g.length;
+      b.className = 'card' + (langOf(id) === 'ar' ? ' ar' : ''); b.dataset.id = id; b.dataset.len = g.length;
       b.style.animationDelay = (i * 40) + 'ms';
       b.setAttribute('aria-label', g);
       b.innerHTML = `<span>${g}</span>`;
@@ -68,17 +68,18 @@ export function createQuiz(root, state, { onStar, onReward, starEl }) {
       card.classList.remove('hint'); card.classList.add('right');
       sfx.correct(); setHeroMood(heroEl, 'cheer');
       let rewardNow = false;
+      const lang = langOf(target), P = PHRASES[lang];
       if (firstTry) {
         flyStar(card);
         rewardNow = onStar();             // main returns true when reward is due
         const left = state.settings.starsForReward - state.cycle;
-        let line = praise(state.settings.childName);
-        if (!rewardNow && left > 0 && left <= 3) line += ` ${left} more ${left === 1 ? 'star' : 'stars'} to the game!`;
+        let line = praise(lang === 'ar' ? state.settings.childNameAr : state.settings.childName, Math.random, lang);
+        if (!rewardNow && left > 0 && left <= 3) line += ' ' + P.left(left);
         save(state);
-        await speak(line);
+        await speak(line, { lang });
       } else {
         save(state);
-        await speak(`Yes! That is ${spokenName(target)}.`);
+        await speak(P.yes(spokenName(target)), { lang });
       }
       await wait(250);
       if (!running) return;
@@ -87,12 +88,13 @@ export function createQuiz(root, state, { onStar, onReward, starEl }) {
       wrongs++;
       card.classList.add('wrong');
       sfx.wrong(); setHeroMood(heroEl, 'think');
+      const lang = langOf(target), P = PHRASES[lang];
       if (wrongs >= 2) {
         const t = cardsEl.querySelector(`.card[data-id="${CSS.escape(target)}"]`);
         t && t.classList.add('hint');
-        speak(`Here it is! Tap ${spokenName(target)}.`);
+        speak(P.hint(spokenName(target)), { lang });
       } else {
-        speak(`Try again. ${promptText(target)}`);
+        speak(P.tryAgain(promptText(target)), { lang });
       }
     }
   }

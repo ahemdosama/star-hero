@@ -4,12 +4,14 @@
 export const DEFAULT_SETTINGS = {
   childName: '',          // set on parent page; stored on this device only
   voiceName: '',          // '' = auto (prefer child/female English voice)
+  voiceNameAr: '',        // '' = auto (prefer female Arabic voice)
+  childNameAr: '',        // name in Arabic letters for Arabic praise
   rate: 0.8,
   starsForReward: 10,
   rewardSeconds: 75,
   minChoices: 6,
   maxChoices: 9,
-  modes: { numbers: true, upper: true, lower: true },
+  modes: { numbers: true, upper: true, lower: true, arabic: true },
 };
 
 export function newState() {
@@ -117,6 +119,7 @@ export function load(storage = globalThis.localStorage) {
     if (!raw) return newState();
     const s = JSON.parse(raw);
     s.settings = { ...structuredClone(DEFAULT_SETTINGS), ...s.settings };
+    s.settings.modes = { ...DEFAULT_SETTINGS.modes, ...(s.settings.modes || {}) };
     s.items ||= {}; s.confusions ||= {}; s.sessions ||= [];
     return s;
   } catch { return newState(); }

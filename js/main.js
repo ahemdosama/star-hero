@@ -8,7 +8,7 @@ import { createQuiz } from './quiz.js';
 const state = load();
 state.stars ??= 0;   // total stars ever
 state.cycle ??= 0;   // stars since last reward
-configure({ voiceName: state.settings.voiceName, rate: state.settings.rate });
+configure({ voiceName: state.settings.voiceName, voiceNameAr: state.settings.voiceNameAr, rate: state.settings.rate });
 
 const $ = s => document.querySelector(s);
 const screens = { home: $('#home'), quiz: $('#quiz'), reward: $('#reward') };
