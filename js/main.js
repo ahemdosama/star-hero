@@ -9,7 +9,7 @@ const state = load();
 state.stars ??= 0;   // total stars ever
 state.cycle ??= 0;   // stars since last reward
 // One-time: the soft child voice "Ana" was hard to hear; move back to the clearer automatic voice.
-if (!state.voiceFix1) { if (/bAnab/.test(state.settings.voiceName)) state.settings.voiceName = ''; state.voiceFix1 = true; save(state); }
+if (!state.voiceFix2) { if (/\bAna\b/.test(state.settings.voiceName)) state.settings.voiceName = ''; state.voiceFix2 = true; save(state); }
 configure({ voiceName: state.settings.voiceName, voiceNameAr: state.settings.voiceNameAr, rate: state.settings.rate });
 
 const $ = s => document.querySelector(s);
