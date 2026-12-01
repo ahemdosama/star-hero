@@ -2,10 +2,10 @@
 
 const PREFERRED = {
   en: [
-    /ana.*natural/i,          // Edge: Microsoft Ana (child voice)
-    /jenny|aria|libby|sonia|ava.*natural|emma.*natural/i, // Edge natural female
+    // Clear, loud adult female voices first (the child voice "Ana" was too soft).
+    /jenny.*natural/i, /aria.*natural/i, /(ava|emma|michelle|sonia|libby).*natural/i, // Edge natural
     /samantha|karen|moira|tessa|serena/i,  // Apple
-    /google uk english female/i, /google us english/i,
+    /google us english/i, /google uk english female/i, // Android / Chrome
     /zira|hazel|susan/i,      // Windows classic
     /female/i,
   ],
@@ -50,14 +50,15 @@ let opts = { voiceName: '', voiceNameAr: '', rate: 0.8 };
 export function configure(o) { opts = { ...opts, ...o }; }
 
 /** Speak text; resolves when done (or after a timeout if TTS is silent/unavailable). */
-export function speak(text, { rate = opts.rate, pitch = 1.15, interrupt = true, lang = 'en' } = {}) {
+export function speak(text, { rate = opts.rate, pitch, interrupt = true, lang = 'en' } = {}) {
+  pitch ??= lang === 'ar' ? 1.15 : 1.0; // Arabic sounded good raised; English is clearer at normal pitch
   return new Promise(resolve => {
     if (!('speechSynthesis' in globalThis)) return resolve();
     if (interrupt) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const v = chooseVoice(lang === 'ar' ? opts.voiceNameAr : opts.voiceName, lang);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'ar' ? 'ar-SA' : 'en-US';
-    u.rate = rate; u.pitch = pitch;
+    u.rate = rate; u.pitch = pitch; u.volume = 1;
     const fallback = setTimeout(resolve, 1500 + text.length * 120);
     u.onend = u.onerror = () => { clearTimeout(fallback); resolve(); };
     speechSynthesis.speak(u);

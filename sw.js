@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, update in background.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'starhero-' + VERSION;
 const SHELL = [
   './', 'index.html', 'parent.html', 'css/app.css', 'manifest.webmanifest',
